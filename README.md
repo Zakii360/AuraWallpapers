@@ -91,5 +91,27 @@ GitHub Actions (`.github/workflows/build.yml`) runs these as separate jobs on
 - The Windows native addon is provided as source and build configuration; it needs to be
   compiled on a Windows machine (or via the CI workflow) before desktop attachment works.
 
-  ## This should probably go in development
-  - If you wish to submit wallpapers for demo backgrounds, please feel free to create a PR to add them in the wallpaper/Example folder, named as preview.PNG. I will review it and add it manually as an image.
+## Contributing wallpapers
+
+Add each wallpaper as its own package under `wallpapers/`, including a `wallpaper.json`
+manifest, a local entry file, and a preview image. See the package format above and the
+existing packages for working examples.
+
+## Starter wallpaper photography
+
+The project website's scene gallery uses six Unsplash photo references. See
+[`WALLPAPER_SOURCES.md`](WALLPAPER_SOURCES.md) for direct image URLs, photographer credits,
+license notes and steps for bundling a downloaded photo into a local wallpaper package.
+For installed wallpapers, bundle the image locally instead of relying on a remote image URL so
+the wallpaper remains available offline.
+
+## Built-in wallpapers
+
+AuraWallpapers ships with four offline-first, GPU-rendered wallpaper packages:
+
+- **Northern Lights**: layered aurora curtains, stars, mountain silhouettes and lake reflections.
+- **Event Horizon**: a rotating accretion disk, photon ring and gravitational glow.
+- **Silk Cascade**: flowing fabric-like folds, layered reflections and moving highlights.
+- **Rain on Glass**: a night cityscape with animated rain, bokeh and wet-glass highlights.
+
+Each wallpaper is a self-contained HTML package under `wallpapers/`. The GLSL fragment shaders are original AuraWallpapers implementations; no third-party shader source is bundled.

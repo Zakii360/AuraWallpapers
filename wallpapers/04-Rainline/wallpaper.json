@@ -1,0 +1,15 @@
+{
+  "id": "rain-on-glass",
+  "name": "Rain on Glass",
+  "author": "AuraWallpapers",
+  "version": "2.0.1",
+  "entry": "wallpaper.html",
+  "preview": "preview.png",
+  "description": "A nocturnal city scene with animated rain streaks, bokeh and wet-glass highlights.",
+  "category": "City / GPU shader",
+  "effects": {
+    "vignette": {
+      "enabled": false
+    }
+  }
+}

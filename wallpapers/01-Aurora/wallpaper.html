@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Northern Lights</title>
+<style>
+:root{color-scheme:dark;background:#06111d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06111d}
+canvas{display:block;width:100%;height:100%;outline:none}
+#fallback{position:fixed;inset:0;display:none;background:radial-gradient(ellipse at 50% 35%,#164b56,#071321 65%,#030811)}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="fallback"></div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('scene');
+  const fallback = document.getElementById('fallback');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = document.hidden;
+  let gl = null;
+  let program = null;
+  let start = performance.now();
+  let frame = 0;
+  let last = 0;
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const vertexSource = `
+    attribute vec2 a_position;
+    void main(){ gl_Position = vec4(a_position, 0.0, 1.0); }
+  `;
+  const fragmentSource = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    uniform float u_motion;
+    
+float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise2(vec2 p){
+  vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash21(i),b=hash21(i+vec2(1.0,0.0));
+  float c=hash21(i+vec2(0.0,1.0)),d=hash21(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+float fbm(vec2 p){
+  float v=0.0,a=0.52;
+  for(int i=0;i<5;i++){v+=a*noise2(p);p=p*2.03+vec2(17.1,9.2);a*=0.48;}
+  return v;
+}
+vec3 auroraLayer(vec2 uv,float t,float seed){
+  float n=fbm(vec2(uv.x*2.1+seed,uv.y*3.3-t*0.035));
+  float drift=sin(uv.x*5.8+seed+t*0.18)*0.075 + sin(uv.x*11.0-seed-t*0.09)*0.025;
+  float crest=0.67+drift+(n-0.5)*0.25;
+  float vertical=exp(-pow((uv.y-crest)*7.3,2.0));
+  float ribbons=0.42+0.58*pow(max(0.0,sin(uv.x*23.0+n*8.0-seed+t*0.28)),2.0);
+  float lower=exp(-pow((uv.y-(crest-0.14+(n-0.5)*0.10))*8.0,2.0))*0.45;
+  float intensity=(vertical*ribbons+lower)*smoothstep(0.19,0.48,uv.y);
+  vec3 color=mix(vec3(0.05,0.95,0.66),vec3(0.06,0.56,1.0),smoothstep(0.25,0.82,n+0.18*sin(uv.x*4.0+seed)));
+  color=mix(color,vec3(0.42,0.92,0.95),smoothstep(0.64,0.98,uv.y));
+  float filament=pow(max(0.0,1.0-abs(sin((uv.x*8.0+n*2.0+t*0.12)*3.0))),12.0)*vertical;
+  return color*(intensity*0.88+filament*0.55);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_resolution;
+  float t=u_time*u_motion;
+  vec2 p=(uv-0.5)*vec2(u_resolution.x/u_resolution.y,1.0);
+  float horizon=0.265+0.008*sin(uv.x*4.0+t*0.03);
+  float skyMix=smoothstep(0.0,1.0,uv.y);
+  vec3 col=mix(vec3(0.006,0.018,0.043),vec3(0.018,0.055,0.088),skyMix);
+  col+=vec3(0.015,0.12,0.14)*exp(-pow((uv.y-horizon)*12.0,2.0));
+  vec3 aurora=auroraLayer(uv,t,0.0)+auroraLayer(uv,t,1.8)*0.62+auroraLayer(uv,t,4.1)*0.28;
+  col+=aurora;
+  // Stars are distributed deterministically, with slow twinkle.
+  vec2 starCell=floor(uv*vec2(150.0,90.0));
+  vec2 starLocal=fract(uv*vec2(150.0,90.0));
+  float starSeed=hash21(starCell);
+  float starShape=1.0-smoothstep(0.015,0.055,length(starLocal-vec2(hash21(starCell+vec2(1.3)),hash21(starCell+vec2(7.1)))));
+  float star=step(0.982,starSeed)*starShape*(0.45+0.55*sin(t*0.9+starSeed*38.0));
+  star*=smoothstep(horizon+0.03,horizon+0.22,uv.y);
+  col+=vec3(0.54,0.76,0.94)*star*0.8;
+  // Dark mountain silhouettes at the horizon.
+  float ridge=0.215+0.035*sin(uv.x*10.0+0.5)+0.018*sin(uv.x*27.0)+0.012*sin(uv.x*51.0+1.0);
+  float mountain=1.0-smoothstep(ridge-0.004,ridge+0.006,uv.y);
+  col=mix(col,vec3(0.004,0.012,0.023),mountain);
+  // Broken lake reflection mirrors the luminous curtains below the horizon.
+  vec2 reflected=vec2(uv.x+0.012*sin(uv.y*29.0+t*0.22),horizon-(horizon-uv.y)*1.65);
+  vec3 reflection=auroraLayer(vec2(reflected.x,0.66+(0.66-reflected.y)),t*0.75,0.9)*0.36;
+  float water=step(uv.y,ridge)*smoothstep(0.0,horizon,uv.y);
+  reflection*=water*(0.55+0.45*sin(uv.y*180.0+uv.x*12.0+t*0.22));
+  col+=reflection;
+  float vignette=1.0-0.38*pow(length(p*vec2(0.72,0.85)),1.7);
+  col*=max(0.58,vignette);
+  gl_FragColor=vec4(col,1.0);
+}
+
+  `;
+  function compile(type, source){
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader, gl.COMPILE_STATUS)){
+      const error = gl.getShaderInfoLog(shader) || 'Unknown shader compilation error';
+      gl.deleteShader(shader);
+      throw new Error(error);
+    }
+    return shader;
+  }
+  function init(){
+    try{
+      gl = canvas.getContext('webgl', {alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
+      if(!gl) throw new Error('WebGL is unavailable');
+      const vs = compile(gl.VERTEX_SHADER, vertexSource);
+      const fs = compile(gl.FRAGMENT_SHADER, fragmentSource);
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if(!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'Shader link failed');
+      gl.useProgram(program);
+      const vertices = new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]);
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+      const location = gl.getAttribLocation(program, 'a_position');
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
+      resize();
+      window.addEventListener('resize', resize, {passive:true});
+      document.addEventListener('visibilitychange', () => { paused = document.hidden; if(!paused) last = 0; });
+      if(!reduced) requestAnimationFrame(render);
+      else draw(0);
+    }catch(error){
+      console.error('AuraWallpapers scene renderer:', error);
+      fallback.style.display = 'block';
+      canvas.style.display = 'none';
+    }
+  }
+  function resize(){
+    if(!gl) return;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const width = Math.max(1, Math.floor(innerWidth * pixelRatio));
+    const height = Math.max(1, Math.floor(innerHeight * pixelRatio));
+    if(canvas.width !== width || canvas.height !== height){
+      canvas.width = width;
+      canvas.height = height;
+      gl.viewport(0, 0, width, height);
+    }
+    draw(reduced ? 0 : Math.max(0, (performance.now()-start)/1000));
+  }
+  function draw(time){
+    if(!gl || !program) return;
+    gl.useProgram(program);
+    gl.uniform2f(gl.getUniformLocation(program, 'u_resolution'), canvas.width, canvas.height);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_time'), time);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_motion'), reduced ? 0.0 : 1.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  function render(now){
+    frame = requestAnimationFrame(render);
+    if(paused) return;
+    if(last && now-last < 14) return;
+    last = now;
+    draw((now-start)/1000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

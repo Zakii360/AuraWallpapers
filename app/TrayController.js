@@ -16,7 +16,8 @@ class TrayController {
   }
 
   create() {
-    this.tray = new Tray(path.join(__dirname, "..", "assets", "icon.png"));
+    const iconFile = process.platform === "win32" ? "icon.ico" : "icon.png";
+    this.tray = new Tray(path.join(__dirname, "..", "assets", iconFile));
     this.tray.setToolTip("AuraWallpapers");
     this.tray.on("click", () => this.controlPanelWindow.open());
     this.refreshMenu();
