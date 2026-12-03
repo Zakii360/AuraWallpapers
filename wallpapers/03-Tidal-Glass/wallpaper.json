@@ -3,13 +3,18 @@
   "name": "Silk Cascade",
   "author": "AuraWallpapers",
   "version": "2.0.1",
-  "entry": "wallpaper.html",
   "preview": "preview.png",
   "description": "Flowing silk-like folds with layered reflections, shifting highlights and depth.",
-  "category": "Abstract / GPU shader",
+  "category": "Abstract \u00b7 Native shader",
   "effects": {
-    "vignette": {
-      "enabled": false
-    }
-  }
+    "intensity": 1.0,
+    "speed": 0.48,
+    "glow": 0.44,
+    "vignette": 0.18,
+    "grain": 0.04,
+    "particles": 0.0,
+    "rain": 0.0
+  },
+  "renderer": "wgpu",
+  "scene": "silk-cascade"
 }

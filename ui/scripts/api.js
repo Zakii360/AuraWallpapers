@@ -1,34 +1,39 @@
 const Api = (() => {
-  async function unwrap(promise) {
-    const result = await promise;
-    if (!result.ok) {
-      console.error(result.error);
-      throw new Error(result.error);
+  async function request(path, options = {}) {
+    const response = await fetch(path, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || `Request failed (${response.status})`);
     }
     return result.data;
   }
 
+  const post = (path, body) => request(path, { method: "POST", body: JSON.stringify(body) });
+
   return {
     wallpapers: {
-      list: () => unwrap(window.aura.wallpapers.list()),
-      refresh: () => unwrap(window.aura.wallpapers.refresh()),
-      apply: (wallpaperId, monitorId) => unwrap(window.aura.wallpapers.apply(wallpaperId, monitorId)),
-      applyToAll: (wallpaperId) => unwrap(window.aura.wallpapers.applyToAll(wallpaperId)),
-      stop: (monitorId) => unwrap(window.aura.wallpapers.stop(monitorId)),
-      active: () => unwrap(window.aura.wallpapers.active()),
+      list: () => request("/api/wallpapers"),
+      refresh: () => request("/api/wallpapers"),
+      apply: (wallpaperId, monitorId) => post("/api/apply", { wallpaperId, monitorId }),
+      applyToAll: (wallpaperId) => post("/api/apply-all", { wallpaperId }),
+      stop: (monitorId) => post("/api/stop", { monitorId }),
+      active: () => request("/api/wallpapers/active"),
     },
     effects: {
-      definitions: () => unwrap(window.aura.effects.definitions()),
-      get: (wallpaperId) => unwrap(window.aura.effects.get(wallpaperId)),
-      set: (monitorId, wallpaperId, effects) => unwrap(window.aura.effects.set(monitorId, wallpaperId, effects)),
+      definitions: () => request("/api/effects/definitions"),
+      get: (wallpaperId) => request(`/api/effects?wallpaperId=${encodeURIComponent(wallpaperId)}`),
+      set: (monitorId, wallpaperId, effects) => post("/api/effects", { monitorId, wallpaperId, effects }),
     },
     settings: {
-      get: () => unwrap(window.aura.settings.get()),
-      update: (partial) => unwrap(window.aura.settings.update(partial)),
-      toggleFavorite: (wallpaperId) => unwrap(window.aura.settings.toggleFavorite(wallpaperId)),
+      get: () => request("/api/settings"),
+      update: (partial) => post("/api/settings", partial),
+      toggleFavorite: (wallpaperId) => post("/api/favorite", { wallpaperId }),
     },
     monitors: {
-      list: () => unwrap(window.aura.monitors.list()),
+      list: () => request("/api/monitors"),
     },
   };
 })();

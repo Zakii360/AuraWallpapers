@@ -3,6 +3,7 @@ const EffectsEditor = (() => {
   let currentWallpaperId = null;
   let currentMonitorId = null;
   let currentEffects = {};
+  let saveTimer = null;
 
   const subtitle = document.getElementById("effects-subtitle");
   const form = document.getElementById("effects-form");
@@ -15,97 +16,81 @@ const EffectsEditor = (() => {
     currentWallpaperId = wallpaperId;
     currentMonitorId = monitorId;
     currentEffects = await Api.effects.get(wallpaperId);
-    subtitle.textContent = `Editing effects for "${wallpaperId}"`;
+    subtitle.textContent = `Tuning ${wallpaperId.replaceAll("-", " ")}`;
     render();
   }
 
   function render() {
-    form.innerHTML = "";
-
+    form.replaceChildren();
     if (!currentWallpaperId) {
+      const empty = document.createElement("div");
+      empty.className = "effects-empty";
+      empty.textContent = "Apply a native wallpaper to a display to edit its shader effects.";
+      form.appendChild(empty);
       return;
     }
 
     for (const definition of definitions) {
-      const settings = currentEffects[definition.id] || {};
-      const enabled = Boolean(settings.enabled);
-
-      const card = document.createElement("div");
+      const card = document.createElement("section");
       card.className = "effect-card";
-
       const header = document.createElement("div");
       header.className = "effect-card-header";
-      header.innerHTML = `<span class="effect-label">${definition.label}</span>`;
+      const label = document.createElement("div");
+      label.className = "effect-label";
+      label.textContent = definition.label;
+      header.appendChild(label);
 
-      const toggle = buildSwitch(enabled, (checked) => {
-        updateEffect(definition.id, { ...settings, enabled: checked });
-        paramsContainer.classList.toggle("disabled", !checked);
+      const description = document.createElement("p");
+      description.className = "effect-description";
+      description.textContent = definition.description;
+      card.append(header, description);
+
+      const row = document.createElement("div");
+      row.className = "param-row";
+      const inputLabel = document.createElement("label");
+      inputLabel.textContent = definition.label;
+      const input = document.createElement("input");
+      input.type = "range";
+      input.min = definition.min;
+      input.max = definition.max;
+      input.step = definition.step;
+      input.value = currentEffects[definition.key] ?? definition.default;
+      const value = document.createElement("span");
+      value.className = "param-value";
+      value.textContent = Number(input.value).toFixed(2);
+      input.addEventListener("input", () => {
+        value.textContent = Number(input.value).toFixed(2);
+        currentEffects[definition.key] = Number(input.value);
+        queueSave();
       });
-      header.appendChild(toggle);
-
-      const paramsContainer = document.createElement("div");
-      paramsContainer.className = "effect-params" + (enabled ? "" : " disabled");
-
-      for (const param of definition.params) {
-        paramsContainer.appendChild(buildParamRow(definition.id, param, settings));
-      }
-
-      card.appendChild(header);
-      card.appendChild(paramsContainer);
+      input.addEventListener("change", flushSave);
+      row.append(inputLabel, input, value);
+      card.appendChild(row);
       form.appendChild(card);
     }
+
+    const note = document.createElement("div");
+    note.className = "effects-note";
+    note.textContent = "These controls update the native GPU shader directly. They do not add a browser window or HTML animation layer to your desktop.";
+    form.appendChild(note);
   }
 
-  function buildParamRow(effectId, param, settings) {
-    const row = document.createElement("div");
-    row.className = "param-row";
-
-    const label = document.createElement("label");
-    label.textContent = param.label;
-
-    const input = document.createElement("input");
-    input.type = "range";
-    input.min = param.min;
-    input.max = param.max;
-    input.step = param.step;
-    input.value = settings[param.key] != null ? settings[param.key] : param.default;
-
-    const valueLabel = document.createElement("span");
-    valueLabel.className = "param-value";
-    valueLabel.textContent = input.value;
-
-    input.addEventListener("input", () => {
-      valueLabel.textContent = input.value;
-      const current = currentEffects[effectId] || { enabled: true };
-      updateEffect(effectId, { ...current, [param.key]: Number(input.value) });
-    });
-
-    row.appendChild(label);
-    row.appendChild(input);
-    row.appendChild(valueLabel);
-    return row;
+  function queueSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveEffects, 120);
   }
 
-  function buildSwitch(checked, onChange) {
-    const wrapper = document.createElement("label");
-    wrapper.className = "switch";
-
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.checked = checked;
-    input.addEventListener("change", () => onChange(input.checked));
-
-    const track = document.createElement("span");
-    track.className = "switch-track";
-
-    wrapper.appendChild(input);
-    wrapper.appendChild(track);
-    return wrapper;
+  function flushSave() {
+    clearTimeout(saveTimer);
+    saveEffects();
   }
 
-  async function updateEffect(effectId, effectSettings) {
-    currentEffects = { ...currentEffects, [effectId]: effectSettings };
-    await Api.effects.set(currentMonitorId, currentWallpaperId, currentEffects);
+  async function saveEffects() {
+    try {
+      await Api.effects.set(currentMonitorId, currentWallpaperId, currentEffects);
+    } catch (error) {
+      AppNotice.show(error.message, true);
+    }
   }
 
   return { load, selectWallpaper };
