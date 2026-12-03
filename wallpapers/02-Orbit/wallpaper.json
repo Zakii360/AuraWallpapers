@@ -1,0 +1,20 @@
+{
+  "id": "event-horizon",
+  "name": "Event Horizon",
+  "author": "AuraWallpapers",
+  "version": "2.0.1",
+  "preview": "preview.png",
+  "description": "A rotating accretion disk, photon ring and gravitational glow around a black hole.",
+  "category": "Space \u00b7 Native shader",
+  "effects": {
+    "intensity": 1.0,
+    "speed": 0.62,
+    "glow": 0.78,
+    "vignette": 0.24,
+    "grain": 0.06,
+    "particles": 0.03,
+    "rain": 0.0
+  },
+  "renderer": "wgpu",
+  "scene": "event-horizon"
+}

@@ -309,7 +309,7 @@ footer{gap:10px;flex-wrap:wrap}
 <div class="hero-copy">
 <p class="eyebrow"><span></span>Open source desktop wallpaper engine</p>
 <h1>Your desktop,<br><em>in motion.</em></h1>
-<p class="lede">AuraWallpapers brings live HTML, CSS and JavaScript wallpapers to Windows and Linux, with effects, monitor controls and performance-aware playback built in.</p>
+<p class="lede">AuraWallpapers brings native GPU-rendered scenes to Windows and Linux. Servo handles the control panel; Rust and wgpu draw the wallpaper directly, without Chromium or WebView2.</p>
 
 <div class="hero-actions">
 <a class="button primary" href="https://github.com/Zakii360/AuraWallpapers">View on GitHub
@@ -317,7 +317,7 @@ footer{gap:10px;flex-wrap:wrap}
 <a class="button quiet" href="#how-it-works">Explore the project</a>
 </div>
 
-<div class="platforms"><span>Windows</span><i></i><span>Linux</span><i></i><span>MIT licensed</span></div>
+<div class="platforms"><span>Windows</span><i></i><span>Linux</span><i></i><span>AGPL-3.0 licensed</span></div>
 
 <div class="gh-stats">
 <a class="gh-stat" href="https://github.com/Zakii360/AuraWallpapers/stargazers">
@@ -338,15 +338,15 @@ Forks <b id="forks">...</b>
 <span>AuraWallpapers</span><span class="window-status">ACTIVE</span>
 </div>
 <div class="wallpaper">
-<img src="https://images.unsplash.com/photo-1793945870628-b55ef575fa07?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000" alt="Alpine lake reflecting rocky mountains" fetchpriority="high">
+<img src="../wallpapers/01-Aurora/preview.png" alt="Northern Lights native wallpaper preview" fetchpriority="high">
 <div class="wallpaper-shade"></div>
-<div class="wallpaper-ui"><span class="mini-label">NOW PLAYING</span><strong>Alpine Lake</strong><small>A still scene, made personal</small></div>
+<div class="wallpaper-ui"><span class="mini-label">NATIVE GPU SCENE</span><strong>Northern Lights</strong><small>Rendered live with WGSL</small></div>
 </div>
 <div class="window-footer"><span>PER-MONITOR PLAYBACK</span><span class="live-dot">Running</span></div>
 </div>
 
 <div class="floating-card effects-card" id="card1">
-<span class="card-kicker">Live effects</span><strong>Rain · Fog · Camera drift</strong>
+<span class="card-kicker">Live effects</span><strong>Glow · Grain · Particles</strong>
 <div class="bars"><i></i><i></i><i></i><i></i></div>
 </div>
 <div class="floating-card monitor-card" id="card2">
@@ -391,7 +391,7 @@ Forks <b id="forks">...</b>
 <div class="shader-library">
   <div class="shader-library-head">
     <div><small>BUILT INTO THE APP · REAL-TIME GPU SCENES</small><h3>Four scenes, rendered live.</h3></div>
-    <p>These ship with AuraWallpapers. They are local HTML wallpapers rendered with WebGL, not looping video previews.</p>
+    <p>These scenes ship with AuraWallpapers and are drawn directly by the native wgpu renderer using WGSL fragment shaders.</p>
   </div>
   <div class="wallpaper-grid shader-grid">
     <a class="scene-tile" href="../wallpapers/01-Aurora/preview.png" target="_blank" rel="noopener"><img src="../wallpapers/01-Aurora/preview.png" alt="Northern Lights live wallpaper preview" loading="lazy"><span class="scene-shade"></span><span class="scene-copy"><small>01 / AURORA</small><strong>Northern Lights</strong><em>Layered veils and lake reflections</em></span></a>
@@ -408,39 +408,38 @@ Forks <b id="forks">...</b>
 <div class="section-label">02 / Built around the wallpaper</div>
 <div class="manifesto-grid">
 <h2>Not a video player.<br><span>A real runtime.</span></h2>
-<p>Wallpapers are ordinary web packages. AuraWallpapers loads them into a dedicated runtime and layers host-controlled effects on top, so the wallpaper itself stays simple and portable.</p>
+<p>Each wallpaper is a small manifest-backed native scene. Rust selects the scene and sends its live settings to the GPU shader; the control panel is a separate Servo view.</p>
 </div>
 
 <div class="feature-grid">
-<article><span class="feature-number">01</span><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2h-11A2.5 2.5 0 0 1 4 18.5zM7 7h10M7 11h10M7 15h6"/></svg><h3>Web-native wallpapers</h3><p>Build backgrounds with HTML, CSS and JavaScript. The package manifest defines the entry point and preview.</p></article>
-<article><span class="feature-number">02</span><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg><h3>Layered effects</h3><p>Rain, snow, fog, particles, blur, camera drift, color grading and vignette can be changed at runtime.</p></article>
-<article><span class="feature-number">03</span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 16h10M8 9h8M8 12h5"/></svg><h3>Multi-monitor control</h3><p>Assign a different wallpaper to each display. Monitor changes are detected and saved assignments are restored when AuraWallpapers starts.</p></article>
-<article><span class="feature-number">04</span><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-7M22 18V3M2 21h20"/></svg><h3>Performance aware</h3><p>A dedicated performance layer can watch fullscreen applications and protect system resources when needed.</p></article>
+<article><span class="feature-number">01</span><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2h-11A2.5 2.5 0 0 1 4 18.5zM7 7h10M7 11h10M7 15h6"/></svg><h3>Native GPU scenes</h3><p>Scenes are rendered by wgpu with WGSL shaders. No browser page or WebView is running behind the desktop.</p></article>
+<article><span class="feature-number">02</span><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg><h3>Layered effects</h3><p>Motion speed, intensity, highlight glow, edge shading, film grain, floating particles and rain can be adjusted while a scene runs.</p></article>
+<article><span class="feature-number">03</span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 16h10M8 9h8M8 12h5"/></svg><h3>Multi-monitor control</h3><p>Choose a wallpaper independently for each connected display. Saved assignments are restored when AuraWallpapers starts.</p></article>
+<article><span class="feature-number">04</span><svg viewBox="0 0 24 24"><path d="M4 18V9M10 18V5M16 18v-7M22 18V3M2 21h20"/></svg><h3>Performance aware</h3><p>Set a frame-rate limit or pause wallpaper motion completely. When paused, Aura stops scheduling wallpaper frames.</p></article>
 </div>
 
 <div class="effects-showcase">
 <div class="effects-intro"><span class="effects-kicker">THE EFFECT LIBRARY</span><h3>Fine-tune the atmosphere.</h3><p>Effects are separate layers. Change their settings while a wallpaper is running, without baking the look into the wallpaper itself.</p></div>
 <div class="effects-list">
-<div><b>Rain</b><small>Adjustable intensity</small></div>
-<div><b>Snow</b><small>Falling particle layer</small></div>
-<div><b>Fog</b><small>Atmospheric depth</small></div>
-<div><b>Particles</b><small>Floating details</small></div>
-<div><b>Blur</b><small>Adjustable softness</small></div>
+<div><b>Motion speed</b><small>Adjust scene movement</small></div>
+<div><b>Intensity</b><small>Control light and color</small></div>
+<div><b>Highlight glow</b><small>Lift bright details</small></div>
 <div><b>Vignette</b><small>Edge shading</small></div>
-<div><b>Color grading</b><small>Brightness, contrast and saturation</small></div>
-<div><b>Camera drift</b><small>Subtle movement</small></div>
+<div><b>Film grain</b><small>Fine moving texture</small></div>
+<div><b>Particles</b><small>Floating points of light</small></div>
+<div><b>Rain</b><small>Native shader streaks</small></div>
 </div>
 </div>
 </section>
 
 <section class="architecture" id="how-it-works">
 <div class="section-label">03 / Under the hood</div>
-<div class="architecture-head"><h2>Small pieces.<br><span>Clear boundaries.</span></h2><p>The project separates the Electron shell from the platform-agnostic core. Desktop integration lives at the edge, while wallpaper management, settings and effects remain independently testable.</p></div>
+<div class="architecture-head"><h2>Small pieces.<br><span>Clear boundaries.</span></h2><p>The control panel, wallpaper renderer and desktop integration stay separate. Servo draws the UI; a shared wgpu device renders each monitor surface; Rust handles settings and display placement.</p></div>
 <div class="stack">
-<div class="stack-row reveal"><span class="stack-name">app/</span><div><span>Electron shell</span><small>Windows, IPC, preload, control panel</small></div></div>
-<div class="stack-row reveal" style="--delay:60ms"><span class="stack-name">core/</span><div><span>Runtime</span><small>Wallpapers, effects, settings, monitors, performance</small></div></div>
-<div class="stack-row reveal" style="--delay:120ms"><span class="stack-name">native/</span><div><span>Desktop integration</span><small>Windows N-API addon and Linux X11 service</small></div></div>
-<div class="stack-row reveal" style="--delay:180ms"><span class="stack-name">ui/</span><div><span>Control panel</span><small>Gallery, effects editor, monitors and settings</small></div></div>
+<div class="stack-row reveal"><span class="stack-name">src/</span><div><span>Rust runtime</span><small>Settings, local API, Servo host and monitor management</small></div></div>
+<div class="stack-row reveal" style="--delay:60ms"><span class="stack-name">renderer.rs</span><div><span>GPU renderer</span><small>One wgpu device, native monitor surfaces</small></div></div>
+<div class="stack-row reveal" style="--delay:120ms"><span class="stack-name">wallpaper.wgsl</span><div><span>Scene shaders</span><small>Native animated scenes and adjustable effects</small></div></div>
+<div class="stack-row reveal" style="--delay:180ms"><span class="stack-name">ui/</span><div><span>Servo control panel</span><small>Wallpaper gallery, effects, displays and settings</small></div></div>
 </div>
 </section>
 
@@ -460,11 +459,10 @@ Forks <b id="forks">...</b>
 <div class="control-card-top"><span>PERFORMANCE</span><span>SETTINGS</span></div>
 <div class="settings-demo">
 <div class="fps-demo"><span>Frame rate limit</span><b>60 FPS</b><div><i></i></div></div>
-<div class="demo-setting"><span><b>Pause in fullscreen</b><small>Games and video playback</small></span><i class="demo-switch on"></i></div>
-<div class="demo-setting"><span><b>Pause on battery</b><small>Optional power saving</small></span><i class="demo-switch"></i></div>
-<div class="demo-setting"><span><b>Launch at startup</b><small>Open when you sign in</small></span><i class="demo-switch"></i></div>
+<div class="demo-setting"><span><b>Pause wallpaper motion</b><small>Hold the current frame</small></span><i class="demo-switch on"></i></div>
+<div class="demo-setting"><span><b>Shared GPU device</b><small>Reuse one renderer across displays</small></span><i class="demo-switch on"></i></div>
 </div>
-<h3>Get out of the way.</h3><p>Limit frame rate and pause wallpapers during fullscreen use, on battery when enabled, or while the system sleeps.</p>
+<h3>Keep frame work in check.</h3><p>Choose a limit from 15 to 60 FPS, or pause updates when you need the GPU free.</p>
 </article>
 <article class="control-card">
 <div class="control-card-top"><span>WALLPAPER LIBRARY</span><span>GALLERY</span></div>
@@ -477,16 +475,14 @@ Forks <b id="forks">...</b>
 <h3>Find it. Favorite it.</h3><p>Search by wallpaper name or author, refresh the library and keep favorite scenes close at hand.</p>
 </article>
 <article class="control-card">
-<div class="control-card-top"><span>SYSTEM TRAY</span><span>QUICK ACTIONS</span></div>
+<div class="control-card-top"><span>SHADER CONTROLS</span><span>LIVE TUNING</span></div>
 <div class="tray-demo">
-<div class="tray-title"><span class="tray-dot"></span> AuraWallpapers</div>
-<div class="tray-option">Open AuraWallpapers</div>
-<div class="tray-rule"></div>
-<div class="tray-option tray-selected">Pause wallpapers</div>
-<div class="tray-rule"></div>
-<div class="tray-option">Quit</div>
+<div class="tray-title"><span class="tray-dot"></span> Native scene settings</div>
+<div class="tray-option">Motion speed <b>0.72×</b></div>
+<div class="tray-option tray-selected">Highlight glow <b>0.58</b></div>
+<div class="tray-option">Film grain <b>0.08</b></div>
 </div>
-<h3>Always within reach.</h3><p>Open the control panel, pause or resume every wallpaper, quit from the system tray, or launch the app when you sign in.</p>
+<h3>Change the scene itself.</h3><p>These controls update shader uniforms in the native GPU renderer rather than adding another browser layer.</p>
 </article>
 </div>
 </section>
@@ -499,21 +495,22 @@ Forks <b id="forks">...</b>
   <b>"name"</b>: <i>"Forest"</i>,
   <b>"author"</b>: <i>"Your Name"</i>,
   <b>"version"</b>: <i>"1.0.0"</i>,
-  <b>"entry"</b>: <i>"wallpaper.html"</i>,
+  <b>"renderer"</b>: <i>"wgpu"</i>,
+  <b>"scene"</b>: <i>"aurora"</i>,
   <b>"preview"</b>: <i>"preview.png"</i>
 }</code></pre>
 </div>
-<div class="package-copy reveal"><div class="section-label">05 / Wallpaper packages</div><h2>Bring your own<br><span>background.</span></h2><p>A wallpaper is just a folder with a manifest. There is no required framework and no forced build pipeline for the wallpaper itself.</p><div class="package-points"><span>HTML / CSS / JS</span><span>Manifest driven</span><span>PR-friendly</span></div></div>
+<div class="package-copy reveal"><div class="section-label">05 / Wallpaper packages</div><h2>Bring your own<br><span>background.</span></h2><p>A wallpaper package contains a manifest and preview. The manifest selects a built-in native scene and provides its starting effect values.</p><div class="package-points"><span>WGSL scenes</span><span>Manifest driven</span><span>PR-friendly</span></div></div>
 </section>
 
 <section class="development" id="development">
 <div class="section-label">06 / For developers</div>
 <div class="dev-grid">
-<div><h2>Run it.<br><span>Change it.</span></h2><p>Clone the project, install dependencies and start the Electron control panel.</p><div class="terminal"><div class="terminal-head"><span>terminal</span><span>bash</span></div><code><span>$</span> npm install<br><span>$</span> npm start</code></div></div>
+<div><h2>Run it.<br><span>Change it.</span></h2><p>Install Rust and the platform build tools, then build the native app with Cargo.</p><div class="terminal"><div class="terminal-head"><span>terminal</span><span>bash</span></div><code><span>$</span> cargo build --release<br><span>$</span> ./target/release/aurawallpapers</code></div></div>
 <div class="dev-notes">
-<div class="reveal"><span>BUILD</span><strong>Windows NSIS</strong><small>npm run build:win</small></div>
-<div class="reveal" style="--delay:70ms"><span>BUILD</span><strong>Linux AppImage</strong><small>npm run build:linux</small></div>
-<div class="reveal" style="--delay:140ms"><span>LICENSE</span><strong>MIT</strong><small>Open source</small></div>
+<div class="reveal"><span>BUILD</span><strong>Windows x86_64</strong><small>GitHub Actions artifact</small></div>
+<div class="reveal" style="--delay:70ms"><span>BUILD</span><strong>Linux x86_64</strong><small>GitHub Actions artifact</small></div>
+<div class="reveal" style="--delay:140ms"><span>LICENSE</span><strong>AGPL-3.0</strong><small>Open source</small></div>
 </div>
 </div>
 </section>
